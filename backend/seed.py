@@ -1,9 +1,27 @@
 """
-Supabase Database Seed Script
-Run this to create tables and insert initial product data.
+Database Seed Script — works against Supabase (cloud) or the local
+SQLite fallback (created automatically when backend/.env has no
+Supabase credentials).
+
+Run:  python seed.py
 """
 
+import config
 from config import supabase
+
+# Tables that must exist before seeding. In local mode config.py has
+# already created them; against Supabase run schema.sql first.
+from config import MODE
+
+
+def _clear():
+    """Empty all tables so re-seeding never duplicates rows."""
+    for table in ("order_items", "orders", "cart_items", "deals", "products"):
+        try:
+            supabase.table(table).delete().neq("id", -1).execute()
+        except Exception as e:
+            print(f"  ! Could not clear {table}: {e}")
+
 
 
 def seed_products():
@@ -189,9 +207,15 @@ def seed_deals():
 
 
 if __name__ == "__main__":
-    print("\n🎆 Cotton Bombs — Database Seeder\n")
+    print("\n🎆 Cotton Bombs — Database Seeder")
+    print(f"Datastore: {MODE}\n")
+
+    print("Clearing existing rows...")
+    _clear()
+
     print("Seeding products...")
     seed_products()
     print("\nSeeding deals...")
     seed_deals()
     print("\n✅ Done!\n")
+    print("Tip: against Supabase, make sure schema.sql was run first.")

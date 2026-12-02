@@ -74,6 +74,50 @@ class CartItemUpdate(BaseModel):
     quantity: int
 
 
+# ── Orders / Checkout ────────────────────────────────────────────────
+class OrderItemOut(BaseModel):
+    product_id: int
+    quantity: int
+    unit_price: float
+
+    class Config:
+        from_attributes = True
+
+
+class OrderBase(BaseModel):
+    session_id: str
+    customer_name: str
+    email: str
+    shipping_address: str
+    total: float = 0.0
+    status: str = "processing"
+
+
+class OrderOut(OrderBase):
+    id: int
+    created_at: Optional[datetime] = None
+    items: Optional[list[OrderItemOut]] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CheckoutItem(BaseModel):
+    product_id: int
+    quantity: int = 1
+
+
+class CheckoutRequest(BaseModel):
+    session_id: str
+    customer_name: str
+    email: str
+    shipping_address: str
+
+
+class OrderStatusUpdate(BaseModel):
+    status: str
+
+
 # ── Admin Stats ──────────────────────────────────────────────────────
 class AdminStats(BaseModel):
     total_revenue: float

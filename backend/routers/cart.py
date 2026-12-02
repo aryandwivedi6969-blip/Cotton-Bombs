@@ -50,13 +50,14 @@ async def add_to_cart(item: CartItemCreate):
     return response.data[0]
 
 
-@router.patch("/{item_id}", response_model=CartItemOut)
+@router.patch("/{item_id}")
 async def update_cart_item(item_id: int, update: CartItemUpdate):
-    """Update cart item quantity."""
+    """Update cart item quantity. A quantity of 0 removes the item."""
     if update.quantity <= 0:
-        # Remove the item
+        # Remove the item. No response_model here: the 200 body is a
+        # plain acknowledgement, not a CartItemOut.
         supabase.table("cart_items").delete().eq("id", item_id).execute()
-        return {"message": "Item removed from cart"}
+        return {"message": "Item removed from cart", "id": item_id}
 
     response = (
         supabase.table("cart_items")
@@ -76,3 +77,10 @@ async def remove_from_cart(item_id: int):
     """Remove an item from the cart."""
     supabase.table("cart_items").delete().eq("id", item_id).execute()
     return {"message": "Item removed from cart"}
+
+
+@router.delete("/session/{session_id}")
+async def clear_cart(session_id: str):
+    """Remove every cart item for a session."""
+    supabase.table("cart_items").delete().eq("session_id", session_id).execute()
+    return {"message": "Cart cleared", "session_id": session_id}
